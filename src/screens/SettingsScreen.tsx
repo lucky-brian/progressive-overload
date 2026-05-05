@@ -207,7 +207,7 @@ export function SettingsScreen({
             padding: "20px 0",
           }}
         >
-          Progressive Overload · {t("version")} 1.1.0
+          Progressive Overload · {t("version")} 1.2.0
         </div>
       </div>
 

@@ -1005,5 +1005,129 @@ export function Field({
   );
 }
 
+// ── WheelPicker ───────────────────────────────────────────
+
+const WP_ITEM_H = 44
+const WP_VISIBLE = 5
+const WP_PAD = Math.floor(WP_VISIBLE / 2) * WP_ITEM_H  // 2 * 44 = 88
+
+interface WheelPickerProps {
+  items: string[]
+  value: string
+  onChange: (v: string) => void
+  theme: Theme
+  label?: string
+  suffix?: string
+  width?: number | string
+}
+
+export function WheelPicker({ items, value, onChange, theme, label, suffix, width }: WheelPickerProps) {
+  const t = theme
+  const containerH = WP_VISIBLE * WP_ITEM_H
+  const ref = React.useRef<HTMLDivElement>(null)
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  React.useEffect(() => {
+    const i = items.indexOf(value)
+    if (i >= 0 && ref.current) ref.current.scrollTop = i * WP_ITEM_H
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useEffect(() => {
+    const i = items.indexOf(value)
+    if (i < 0 || !ref.current) return
+    if (Math.abs(ref.current.scrollTop - i * WP_ITEM_H) > 4)
+      ref.current.scrollTo({ top: i * WP_ITEM_H, behavior: 'smooth' })
+  }, [value, items])
+
+  const onScroll = () => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      if (!ref.current) return
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(ref.current.scrollTop / WP_ITEM_H)))
+      ref.current.scrollTo({ top: i * WP_ITEM_H, behavior: 'smooth' })
+      if (items[i] !== value) onChange(items[i])
+    }, 100)
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width }}>
+      {label && (
+        <div style={{
+          fontSize: 11, fontWeight: 600, color: t.fgMuted, marginBottom: 8,
+          letterSpacing: '0.1em', textTransform: 'uppercase' as const, fontFamily: t.font.body,
+        }}>
+          {label}
+        </div>
+      )}
+      <div style={{
+        position: 'relative', height: containerH, width: '100%',
+        borderRadius: 18, overflow: 'hidden', background: t.bgElev,
+        border: `0.5px solid ${t.border}`,
+      }}>
+        {/* center highlight band */}
+        <div style={{
+          position: 'absolute', top: '50%', left: 10, right: 10, height: WP_ITEM_H,
+          transform: 'translateY(-50%)', borderRadius: 10, zIndex: 1,
+          background: t.dark ? 'rgba(255,255,255,0.09)' : 'rgba(10,10,10,0.06)',
+          pointerEvents: 'none',
+        }} />
+        {/* top fade */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, height: WP_PAD, zIndex: 2,
+          background: `linear-gradient(to bottom, ${t.bgElev} 20%, transparent)`,
+          pointerEvents: 'none',
+        }} />
+        {/* bottom fade */}
+        <div style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0, height: WP_PAD, zIndex: 2,
+          background: `linear-gradient(to top, ${t.bgElev} 20%, transparent)`,
+          pointerEvents: 'none',
+        }} />
+        {suffix && (
+          <div style={{
+            position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)',
+            fontSize: 13, fontWeight: 600, color: t.fgMuted, fontFamily: t.font.body,
+            pointerEvents: 'none', zIndex: 3,
+          }}>
+            {suffix}
+          </div>
+        )}
+        <div
+          ref={ref}
+          className="wheel-scroll"
+          onScroll={onScroll}
+          style={{
+            height: '100%', overflowY: 'scroll',
+            scrollSnapType: 'y mandatory',
+            paddingTop: WP_PAD, paddingBottom: WP_PAD,
+            boxSizing: 'border-box' as const,
+            scrollbarWidth: 'none' as const,
+          }}
+        >
+          {items.map(it => (
+            <div
+              key={it}
+              onClick={() => {
+                const i = items.indexOf(it)
+                ref.current?.scrollTo({ top: i * WP_ITEM_H, behavior: 'smooth' })
+              }}
+              style={{
+                height: WP_ITEM_H, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                scrollSnapAlign: 'center' as const,
+                fontSize: 22, fontFamily: t.font.mono, fontWeight: 600,
+                color: it === value ? t.fg : t.fgMuted,
+                cursor: 'pointer', userSelect: 'none' as const,
+                transition: 'color 0.12s',
+              }}
+            >
+              {it}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Need React for useState in Field
 import React from "react";

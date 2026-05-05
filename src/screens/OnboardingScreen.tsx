@@ -1,5 +1,9 @@
 import type { Theme, TFunction, Lang, Profile, ActivityLevel } from '../types'
-import { Button, Eyebrow, Segmented, Field, RoundButton, Icon } from '../components/ui'
+import { Button, Eyebrow, Segmented, RoundButton, Icon, WheelPicker } from '../components/ui'
+
+const AGE_ITEMS    = Array.from({ length: 90  }, (_, i) => String(i + 10))   // 10–99
+const WEIGHT_ITEMS = Array.from({ length: 171 }, (_, i) => String(i + 30))   // 30–200 kg
+const HEIGHT_ITEMS = Array.from({ length: 151 }, (_, i) => String(i + 100))  // 100–250 cm
 
 interface OnboardingProps {
   theme: Theme
@@ -135,8 +139,14 @@ function StepBasics({ theme: th, t, profile, set }: {
             options={[{ value: 'male', label: t('male') }, { value: 'female', label: t('female') }]}
             onChange={v => set('sex', v)} theme={th} />
         </div>
-        <Field label={t('age')} value={profile.age} suffix={t('years')} theme={th}
-          onChange={v => set('age', v.replace(/[^0-9]/g, ''))} />
+        <WheelPicker
+          label={t('age')}
+          items={AGE_ITEMS}
+          value={profile.age}
+          onChange={v => set('age', v)}
+          suffix={t('years')}
+          theme={th}
+        />
       </div>
     </div>
   )
@@ -154,11 +164,25 @@ function StepMeasurements({ theme: th, t, profile, set }: {
         fontSize: 32, lineHeight: 1.05, letterSpacing: th.font.displayLetter,
         marginTop: 6, marginBottom: 28, color: th.fg,
       }}>{t('weight')} & {t('height')}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <Field label={t('weight')} value={profile.weight} suffix="kg" theme={th}
-          onChange={v => set('weight', v.replace(/[^0-9.]/g, ''))} />
-        <Field label={t('height')} value={profile.height} suffix="cm" theme={th}
-          onChange={v => set('height', v.replace(/[^0-9.]/g, ''))} />
+      <div style={{ display: 'flex', gap: 14 }}>
+        <WheelPicker
+          label={t('weight')}
+          items={WEIGHT_ITEMS}
+          value={profile.weight}
+          onChange={v => set('weight', v)}
+          suffix="kg"
+          theme={th}
+          width="50%"
+        />
+        <WheelPicker
+          label={t('height')}
+          items={HEIGHT_ITEMS}
+          value={profile.height}
+          onChange={v => set('height', v)}
+          suffix="cm"
+          theme={th}
+          width="50%"
+        />
       </div>
       <div style={{
         marginTop: 28, padding: 16, borderRadius: 16,
