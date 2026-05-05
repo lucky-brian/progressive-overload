@@ -1,9 +1,8 @@
 import React from 'react'
-import type { Theme, TFunction, Profile, Ranking } from '../types'
+import type { Theme, TFunction, Profile, Ranking, RankStyle } from '../types'
 import { Eyebrow, Card, Button, Icon, TopBar, ProgressBar } from '../components/ui'
 import { TierBadge } from '../components/rank'
 import { TIERS, tierForRatio } from '../lib/tokens'
-import type { RankStyle } from '../types'
 
 interface RankScreenProps {
   theme: Theme
@@ -157,9 +156,6 @@ export function RankScreen({ theme: th, t, profile, ranking, rankStyle, onUpdate
                   }}>{tier.sym}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{t(tier.key)}</div>
-                    <div style={{ fontSize: 11, color: th.fgMuted, fontFamily: th.font.mono }}>
-                      {tier.min}× – {tier.max === 999 ? '∞' : tier.max + '×'}
-                    </div>
                   </div>
                   {isMine && <Icon name="check" size={18} color={tier.hex} strokeWidth={2.5} />}
                 </div>
